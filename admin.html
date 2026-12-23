@@ -6,70 +6,122 @@
 <title>FYEC 2026 Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#081426;color:#fff;max-width:600px;margin:auto}
-h1{color:#f5c75e;font-size:24px}
+body{font-family:Arial,sans-serif;background:#081426;color:#fff;max-width:600px;margin:auto;padding:20px}
+h1,h3{color:#f5c75e}
 input,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:1px solid #2b4361;font-size:16px}
 input{background:#12243b;color:#fff}
 button{background:#f5c75e;color:#081426;font-weight:bold}
 .card{background:#12243b;border:1px solid #2b4361;border-radius:12px;padding:14px;margin:12px 0}
-.del{background:transparent;color:#ffb4a8}
-#err{color:#ffb4a8}
+.alt{background:transparent;color:#f5c75e}
+#msg{color:#ffb4a8}
 </style>
 </head>
 <body>
 <h1>FYEC 2026 Admin</h1>
+<p id="msg"></p>
 <form id="login">
+<input id="name" placeholder="Jina kamili (kwa anayejisajili)">
 <input id="email" type="email" placeholder="Email" required>
-<input id="pass" type="password" placeholder="Password" required>
+<input id="pass" type="password" placeholder="Password (herufi 6+)" required>
 <button>Ingia</button>
+<button type="button" class="alt" id="reg">Jisajili kama kiongozi</button>
 </form>
-<p id="err"></p>
 <div id="panel" hidden>
+<div id="reqs"></div>
+<h3>Alika rafiki (bure)</h3>
+<form id="invite">
+<input id="fname" placeholder="Jina la rafiki" required maxlength="80">
+<input id="fphone" type="tel" placeholder="Namba ya WhatsApp" required maxlength="20">
+<button>Ongeza mwalikwa</button>
+</form>
 <h3 id="sum"></h3>
 <input id="find" placeholder="Tafuta jina, simu au namba">
 <div id="list"></div>
-<button id="out">Toka</button>
 </div>
+<button id="out" class="alt" hidden>Toka</button>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,onSnapshot,doc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,onSnapshot,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAlXGsF8Gq35qw-R97dPRegKVopzxoej5I",authDomain:"fyec-2026.firebaseapp.com",projectId:"fyec-2026",appId:"1:913290093908:web:0ba46524a1b42f286154c1"});
 const auth=getAuth(app),db=getFirestore(app);
+const SUPER='1TPaSQC0SMPKByOLRS3gtZuPw3T2';
 const $=id=>document.getElementById(id);
-let rows=[],stop=null;
+let rows=[],stops=[];
 const fee=g=>g.type==='special'?0:g.qty*10000;
 const money=n=>'TSh '+n.toLocaleString('en-US');
+const fail=e=>$('msg').textContent='Imeshindikana: '+e.code;
 function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e}
+function sendInvite(g){
+ let p=g.phone.replace(/\D/g,'');
+ if(p.startsWith('0'))p='255'+p.slice(1);
+ const t=`Habari ${g.name}, unaalikwa rasmi kwenye FYEC 2026 (Family Year-End Celebration) tarehe 31 Desemba 2026.\nNamba ya mualiko: ${g.id.slice(0,6).toUpperCase()}\nIdadi ya watu: ${g.qty}\nTafadhali onyesha namba hii mlangoni. Karibu!`;
+ location.href='https://wa.me/'+p+'?text='+encodeURIComponent(t);
+}
 function show(){
  const paid=rows.filter(g=>g.status==='paid');
- $('sum').textContent=`Usajili ${rows.length} | Watu ${rows.reduce((a,g)=>a+g.qty,0)} | Zilizolipwa ${money(paid.reduce((a,g)=>a+fee(g),0))}`;
+ $('sum').textContent=`Usajili ${rows.length} | Zilizolipwa ${money(paid.reduce((a,g)=>a+fee(g),0))} | Walioingia ${rows.filter(g=>g.in).reduce((a,g)=>a+g.qty,0)}`;
  const q=$('find').value.toLowerCase();
  $('list').replaceChildren();
  rows.filter(g=>(g.name+g.phone+g.id.slice(0,6)).toLowerCase().includes(q)).forEach(g=>{
+  const free=g.type==='special';
   const c=el('div','',$('list'));c.className='card';
   el('b',g.name,c);
-  el('div',`${g.phone} | ${g.id.slice(0,6).toUpperCase()}`,c);
-  el('div',`${g.type==='special'?'Mgeni maalumu':'Mgeni'} | Watu ${g.qty} | ${money(fee(g))}`,c);
-  el('div',g.status==='paid'?'✅ Imethibitishwa':'⏳ Inasubiri',c);
-  el('button',g.status==='paid'?'Ondoa uthibitisho':'Thibitisha',c).onclick=()=>
-   updateDoc(doc(db,'guests',g.id),{status:g.status==='paid'?'pending':'paid'}).catch(e=>alert(e.code));
-  const d=el('button','Futa',c);d.className='del';
-  d.onclick=()=>{if(confirm('Ufute '+g.name+'?'))deleteDoc(doc(db,'guests',g.id)).catch(e=>alert(e.code))};
+  el('div',`${g.phone} | ${g.id.slice(0,6).toUpperCase()} | Watu ${g.qty}`,c);
+  el('div',free?'🎁 Mwalikwa (bure)':(g.status==='paid'?'✅ Amelipa ':'⏳ Hajathibitishwa ')+money(fee(g)),c);
+  if(!free)el('button',g.status==='paid'?'Ondoa uthibitisho':'Thibitisha malipo',c).onclick=()=>
+   updateDoc(doc(db,'guests',g.id),{status:g.status==='paid'?'pending':'paid'}).catch(fail);
+  if(free||g.status==='paid'){
+   el('button','Tuma mualiko WhatsApp',c).onclick=()=>sendInvite(g);
+   el('button',g.in?'✅ Ameingia (gusa kufuta)':'Ameingia',c).onclick=()=>
+    updateDoc(doc(db,'guests',g.id),{in:!g.in}).catch(fail);
+  }
+  const d=el('button','Futa',c);d.className='alt';
+  d.onclick=()=>{if(confirm('Ufute '+g.name+'?'))deleteDoc(doc(db,'guests',g.id)).catch(fail)};
  });
 }
+function showReqs(list){
+ $('reqs').replaceChildren();
+ if(list.length)el('h3','Maombi ya viongozi',$('reqs'));
+ list.forEach(r=>{
+  const c=el('div','',$('reqs'));c.className='card';
+  el('div',`${r.name} | ${r.email}`,c);
+  el('button','Mpe access',c).onclick=()=>setDoc(doc(db,'admins',r.id),{name:r.name,email:r.email})
+   .then(()=>deleteDoc(doc(db,'adminRequests',r.id))).catch(fail);
+  const n=el('button','Kataa',c);n.className='alt';
+  n.onclick=()=>deleteDoc(doc(db,'adminRequests',r.id)).catch(fail);
+ });
+}
+const creds=()=>[auth,$('email').value.trim(),$('pass').value];
+$('login').onsubmit=e=>{e.preventDefault();$('msg').textContent='';signInWithEmailAndPassword(...creds()).catch(fail)};
+$('reg').onclick=()=>{
+ if(!$('name').value.trim()){$('msg').textContent='Andika jina lako kwanza.';return}
+ $('msg').textContent='';createUserWithEmailAndPassword(...creds()).catch(fail);
+};
+$('invite').onsubmit=e=>{
+ e.preventDefault();
+ addDoc(collection(db,'guests'),{name:$('fname').value.trim(),phone:$('fphone').value.trim(),type:'special',qty:1,status:'pending',ownerUid:auth.currentUser.uid,createdAt:serverTimestamp()})
+  .then(()=>$('invite').reset()).catch(fail);
+};
 $('find').oninput=show;
 $('out').onclick=()=>signOut(auth);
-$('login').onsubmit=e=>{
- e.preventDefault();$('err').textContent='';
- signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value).catch(x=>$('err').textContent='Imeshindikana: '+x.code);
-};
-onAuthStateChanged(auth,user=>{
- if(stop){stop();stop=null}
+onAuthStateChanged(auth,async user=>{
+ stops.forEach(s=>s());stops=[];rows=[];show();showReqs([]);
  const inside=user&&!user.isAnonymous;
- $('login').hidden=inside;$('panel').hidden=!inside;$('err').textContent='';
- rows=[];show();
- if(inside)stop=onSnapshot(collection(db,'guests'),s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));show()},x=>$('err').textContent='Huna ruhusa: '+x.code);
+ $('login').hidden=inside;$('out').hidden=!inside;$('panel').hidden=true;$('msg').textContent='';
+ if(!inside)return;
+ try{
+  const ok=user.uid===SUPER||(await getDoc(doc(db,'admins',user.uid))).exists();
+  if(!ok){
+   const r=doc(db,'adminRequests',user.uid);
+   if(!(await getDoc(r)).exists())await setDoc(r,{name:$('name').value.trim()||user.email,email:user.email});
+   $('msg').textContent='Ombi lako limetumwa. Subiri Super Admin akupe access, kisha refresh.';
+   return;
+  }
+  $('panel').hidden=false;
+  stops.push(onSnapshot(collection(db,'guests'),s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));show()},fail));
+  if(user.uid===SUPER)stops.push(onSnapshot(collection(db,'adminRequests'),s=>showReqs(s.docs.map(d=>({id:d.id,...d.data()}))),fail));
+ }catch(e){fail(e)}
 });
 </script>
 </body>
