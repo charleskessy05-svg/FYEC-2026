@@ -1,68 +1,102 @@
-
 <!DOCTYPE html>
 <html lang="sw">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FYEC 2026 | Family Year-End Celebration</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#081426;color:white}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26364c}
-.logo{font-size:22px;font-weight:800;color:#f5c75e}
-nav a{color:white;text-decoration:none;margin-left:15px;font-size:13px}
-.hero{padding:75px 8% 65px;text-align:center;background:linear-gradient(145deg,#102b4b,#081426)}
-.tag{color:#f5c75e;letter-spacing:3px;font-size:12px;font-weight:bold}
-h1{font-size:42px;margin:20px 0 12px}
-.hero p{color:#c5d0df;line-height:1.7;max-width:550px;margin:0 auto}
-.date{margin:25px auto;background:#ffffff12;border:1px solid #ffffff30;padding:13px 20px;border-radius:12px;display:inline-block}
-.btn{display:inline-block;background:#f5c75e;color:#081426;padding:14px 24px;border-radius:8px;text-decoration:none;font-weight:bold;margin-top:20px;border:0;cursor:pointer}
-section{padding:45px 8%;text-align:center}
-h2{font-size:27px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:15px;margin-top:25px}
-.card{background:#12243b;border:1px solid #263b56;padding:24px;border-radius:14px}
-.card h3{color:#f5c75e}
-.card p{color:#c5d0df;font-size:14px;line-height:1.6}
-footer{text-align:center;padding:25px;color:#9eacbf;border-top:1px solid #26364c;font-size:12px}
-@media(max-width:600px){h1{font-size:32px}nav a{margin-left:8px;font-size:11px}}
+body{margin:0;font-family:Arial,sans-serif;background:#081426;color:#fff;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #2b4361}
+header b{color:#f5c75e;font-size:22px}
+header a{color:#fff;text-decoration:none;font-size:14px}
+.hero,section{padding:44px 7%;text-align:center}
+.hero{background:#102b4b}
+h1{font-size:34px;line-height:1.15;margin:0 0 14px}
+p{color:#c5d0df;max-width:560px;margin:0 auto 14px}
+.count{color:#f5c75e;font-weight:bold;font-size:18px}
+.btn{display:block;width:100%;background:#f5c75e;color:#081426;padding:14px;border:0;border-radius:8px;font-weight:bold;font-size:16px;text-decoration:none;text-align:center}
+.hero .btn{max-width:260px;margin:18px auto 0}
+.card{background:#12243b;border:1px solid #2b4361;border-radius:14px;padding:20px;max-width:420px;margin:14px auto 0}
+.card h3{color:#f5c75e;margin:0 0 6px}
+form{max-width:420px;margin:0 auto;text-align:left}
+label{display:block;margin:14px 0 5px;font-size:14px}
+input,select{width:100%;padding:13px;font-size:16px;border-radius:8px;border:1px solid #2b4361;background:#12243b;color:#fff}
+.total{margin:18px 0;font-size:18px;color:#f5c75e;font-weight:bold}
+#err{color:#ffb4a8;margin-top:10px}
+footer{text-align:center;padding:24px;color:#c5d0df;border-top:1px solid #2b4361;font-size:12px}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">FYEC 2026</div>
-<nav>
-<a href="#about">Kuhusu</a>
-<a href="#participate">Ushiriki</a>
-</nav>
-</header>
-
+<header><b>FYEC 2026</b><a href="#participate">Jisajili</a></header>
 <div class="hero">
-<div class="tag">FAMILY • UNITY • CELEBRATION</div>
 <h1>Funga Mwaka<br>2026 Pamoja!</h1>
 <p>Karibu kwenye Family Year-End Celebration 2026. Tuungane kusherehekea mafanikio, upendo na mshikamano wa familia.</p>
-<div class="date">📅 31 DECEMBER 2026</div><br>
-<a class="btn" href="#participate">JIUNGE NASI</a>
+<p>📅 31 Desemba 2026</p>
+<p class="count" id="count"></p>
+<a class="btn" href="#participate">Jiunge nasi</a>
 </div>
-
-<section id="about">
+<section>
 <h2>Karibu FYEC 2026</h2>
-<p style="color:#c5d0df;line-height:1.8">Tukio maalumu la kufunga mwaka, kukutana, kushirikiana na kuunda kumbukumbu nzuri pamoja.</p>
-<div class="cards">
+<p>Tukio maalumu la kufunga mwaka, kukutana, kushirikiana na kuunda kumbukumbu nzuri pamoja.</p>
 <div class="card"><h3>Wageni Maalumu</h3><p>Wageni walioalikwa rasmi wanakaribishwa bila malipo.</p></div>
 <div class="card"><h3>Ushiriki wa Wageni</h3><p>Mchango wa jumla ni TSh 10,000 kwa mgeni.</p></div>
 <div class="card"><h3>Kamati</h3><p>Wanakamati 13 wanashiriki katika maandalizi ya tukio.</p></div>
+</section>
+<section id="participate">
+<h2>Jisajili</h2>
+<p>Jaza fomu ili usajiliwe.</p>
+<form id="f" onsubmit="return false">
+<label for="name">Jina kamili</label><input id="name" maxlength="80">
+<label for="phone">Namba ya simu</label><input id="phone" type="tel" maxlength="20">
+<label for="type">Aina ya ushiriki</label>
+<select id="type"><option value="g">Mgeni (TSh 10,000 kwa mtu)</option><option value="s">Mgeni maalumu aliyealikwa (bure)</option></select>
+<label for="qty">Idadi ya watu</label><input id="qty" type="number" min="1" max="20" value="1">
+<div class="total" id="total"></div>
+<button class="btn" id="send" type="button">Jisajili</button>
+<div id="ok"></div>
+<a class="btn" id="wa" target="_blank" rel="noopener" style="display:none;margin-top:12px">Wajulishe waandaaji kwa WhatsApp</a>
+<div id="err"></div>
+</form>
+<div class="card">
+<h3>Jinsi ya kulipa</h3>
+<p>Tuma mchango wako kwa Airtel Money kwenda <b>0784 092 524</b>, jina <b>Charles Swai</b>.</p>
+<p>Hakikisha jina linalotokea ni Charles Swai. Ukishalipa, tuma ujumbe wa muamala kwa WhatsApp kwenye namba hiyo hiyo.</p>
+<p>Wageni maalumu walioalikwa hawalipi.</p>
 </div>
 </section>
-
-<section id="participate">
-<h2>Ushiriki Wako</h2>
-<p style="color:#c5d0df">Mfumo wa usajili na malipo utaunganishwa katika hatua inayofuata.</p>
-<a class="btn" href="https://wa.me/255784092524">WASILIANA NA WAANDAAJI</a>
-</section>
-
-<footer>
-FYEC 2026 • Family Year-End Celebration<br>
-Together We Celebrate. Together We Grow.
-</footer>
+<footer>FYEC 2026<br>Together We Celebrate. Together We Grow.</footer>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAlXGsF8Gq35qw-R97dPRegKVopzxoej5I",authDomain:"fyec-2026.firebaseapp.com",projectId:"fyec-2026",storageBucket:"fyec-2026.firebasestorage.app",messagingSenderId:"913290093908",appId:"1:913290093908:web:0ba46524a1b42f286154c1"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const qty=()=>Math.min(20,Math.max(1,parseInt($('qty').value,10)||1));
+const total=()=>$('type').value==='s'?'Bure':'TSh '+(qty()*10000).toLocaleString('en-US');
+const update=()=>$('total').textContent='Jumla: '+total();
+$('f').addEventListener('input',()=>{update();$('err').textContent='';$('ok').textContent='';$('wa').style.display='none';$('send').disabled=false});
+$('send').addEventListener('click',async()=>{
+ const name=$('name').value.trim(),phone=$('phone').value.trim();
+ if(!name||!phone){$('err').textContent='Andika jina na namba ya simu kwanza.';return}
+ $('send').disabled=true;$('err').textContent='';$('ok').textContent='Inatuma...';
+ try{
+  await auth.authStateReady();
+  const user=auth.currentUser||(await signInAnonymously(auth)).user;
+  const ref=await addDoc(collection(db,'guests'),{name,phone,type:$('type').value==='s'?'special':'guest',qty:qty(),status:'pending',ownerUid:user.uid,createdAt:serverTimestamp()});
+  const code=ref.id.slice(0,6).toUpperCase();
+  $('ok').textContent='Umesajiliwa. Namba yako ya usajili: '+code;
+  $('wa').href='https://wa.me/255784092524?text='+encodeURIComponent(`Habari, nimesajiliwa FYEC 2026.\nNamba: ${code}\nJina: ${name}\nSimu: ${phone}\nIdadi: ${qty()}\nJumla: ${total()}`);
+  $('wa').style.display='block';
+ }catch(e){
+  console.error(e);$('ok').textContent='';$('send').disabled=false;
+  $('err').textContent='Usajili umeshindikana ('+(e.code||'kosa la mtandao')+'). Jaribu tena.';
+ }
+});
+update();
+const d=Math.ceil((new Date('2026-12-31T00:00:00+03:00')-Date.now())/864e5);
+$('count').textContent=d>0?'Zimebaki siku '+d:'';
+</script>
 </body>
 </html>
