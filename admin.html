@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FYEC 2026 Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;font-family:Arial,sans-serif;background:#081426;color:#fff;max-width:600px;margin:auto}
+h1{color:#f5c75e;font-size:24px}
+input,button{width:100%;padding:13px;margin:6px 0;border-radius:8px;border:1px solid #2b4361;font-size:16px}
+input{background:#12243b;color:#fff}
+button{background:#f5c75e;color:#081426;font-weight:bold}
+.card{background:#12243b;border:1px solid #2b4361;border-radius:12px;padding:14px;margin:12px 0}
+.del{background:transparent;color:#ffb4a8}
+#err{color:#ffb4a8}
+</style>
+</head>
+<body>
+<h1>FYEC 2026 Admin</h1>
+<form id="login">
+<input id="email" type="email" placeholder="Email" required>
+<input id="pass" type="password" placeholder="Password" required>
+<button>Ingia</button>
+</form>
+<p id="err"></p>
+<div id="panel" hidden>
+<h3 id="sum"></h3>
+<input id="find" placeholder="Tafuta jina, simu au namba">
+<div id="list"></div>
+<button id="out">Toka</button>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,onSnapshot,doc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAlXGsF8Gq35qw-R97dPRegKVopzxoej5I",authDomain:"fyec-2026.firebaseapp.com",projectId:"fyec-2026",appId:"1:913290093908:web:0ba46524a1b42f286154c1"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let rows=[],stop=null;
+const fee=g=>g.type==='special'?0:g.qty*10000;
+const money=n=>'TSh '+n.toLocaleString('en-US');
+function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.appendChild(e);return e}
+function show(){
+ const paid=rows.filter(g=>g.status==='paid');
+ $('sum').textContent=`Usajili ${rows.length} | Watu ${rows.reduce((a,g)=>a+g.qty,0)} | Zilizolipwa ${money(paid.reduce((a,g)=>a+fee(g),0))}`;
+ const q=$('find').value.toLowerCase();
+ $('list').replaceChildren();
+ rows.filter(g=>(g.name+g.phone+g.id.slice(0,6)).toLowerCase().includes(q)).forEach(g=>{
+  const c=el('div','',$('list'));c.className='card';
+  el('b',g.name,c);
+  el('div',`${g.phone} | ${g.id.slice(0,6).toUpperCase()}`,c);
+  el('div',`${g.type==='special'?'Mgeni maalumu':'Mgeni'} | Watu ${g.qty} | ${money(fee(g))}`,c);
+  el('div',g.status==='paid'?'✅ Imethibitishwa':'⏳ Inasubiri',c);
+  el('button',g.status==='paid'?'Ondoa uthibitisho':'Thibitisha',c).onclick=()=>
+   updateDoc(doc(db,'guests',g.id),{status:g.status==='paid'?'pending':'paid'}).catch(e=>alert(e.code));
+  const d=el('button','Futa',c);d.className='del';
+  d.onclick=()=>{if(confirm('Ufute '+g.name+'?'))deleteDoc(doc(db,'guests',g.id)).catch(e=>alert(e.code))};
+ });
+}
+$('find').oninput=show;
+$('out').onclick=()=>signOut(auth);
+$('login').onsubmit=e=>{
+ e.preventDefault();$('err').textContent='';
+ signInWithEmailAndPassword(auth,$('email').value.trim(),$('pass').value).catch(x=>$('err').textContent='Imeshindikana: '+x.code);
+};
+onAuthStateChanged(auth,user=>{
+ if(stop){stop();stop=null}
+ const inside=user&&!user.isAnonymous;
+ $('login').hidden=inside;$('panel').hidden=!inside;$('err').textContent='';
+ rows=[];show();
+ if(inside)stop=onSnapshot(collection(db,'guests'),s=>{rows=s.docs.map(d=>({id:d.id,...d.data()}));show()},x=>$('err').textContent='Huna ruhusa: '+x.code);
+});
+</script>
+</body>
+</html>
